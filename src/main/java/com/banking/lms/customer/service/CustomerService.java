@@ -1,7 +1,10 @@
 package com.banking.lms.customer.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
+import com.banking.lms.common.exception.ResourceNotFoundException;
 import com.banking.lms.customer.dto.CustomerRequest;
 import com.banking.lms.customer.dto.CustomerResponse;
 import com.banking.lms.customer.entity.Customer;
@@ -41,6 +44,30 @@ public class CustomerService {
                 savedCustomer.getCreatedAt());
 		
 		
+	}
+	
+	public List<CustomerResponse> getAllCustomers(){
+		
+		return customerRepository.findAll().stream().map(this::mapToResponse).toList();
+	}
+	
+	public CustomerResponse getCustomerById(Long id) throws ResourceNotFoundException {
+		Customer customer = customerRepository.findById(id).
+				orElseThrow(() ->
+		        new ResourceNotFoundException(
+		                "Customer not found with id: " + id));
+				
+		return mapToResponse(customer);
+	}
+	
+	private CustomerResponse mapToResponse(Customer customer) {
+		return new CustomerResponse (
+				customer.getId(),
+				customer.getFirst_name(),
+				customer.getLast_name(),
+				customer.getEmail(),
+				customer.getPhone(),
+				customer.getCreatedAt());
 	}
 
 }
